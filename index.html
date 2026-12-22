@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Porsche Sales Intelligence — Dashboard Analítico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg-page: #F6F5F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFEDE8;
+      --bg-hero: #111317;
+      --border: #E4E2DC;
+      --border-strong: #D0CDC5;
+      --text-primary: #14161A;
+      --text-secondary: #5A606D;
+      --text-muted: #767C89;
+      --accent-carmine: #C8102E;
+      --accent-carmine-soft: #FBEAED;
+      --status-delivered-bg: #E7F5EE;
+      --status-delivered-fg: #146C43;
+      --status-transit-bg: #E8F1F8;
+      --status-transit-fg: #1E5B70;
+      --status-pending-bg: #FDF3E1;
+      --status-pending-fg: #8C5A00;
+      --status-cancelled-bg: #FBEAED;
+      --status-cancelled-fg: #A11229;
+      --line-911: #C8102E;
+      --line-taycan: #1E5B70;
+      --line-cayenne: #2C353F;
+      --line-panamera: #B07D3B;
+      --line-718: #4B6B4F;
+      --line-macan: #7A828E;
+      --shadow-sm: 0 1px 2px rgba(17, 19, 23, 0.04), 0 4px 12px rgba(17, 19, 23, 0.03);
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero Header */
+    .hero {
+      background-color: var(--bg-hero);
+      color: #F8F8F7;
+      border-top: 3px solid var(--accent-carmine);
+      position: relative;
+    }
+
+    .hero-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 24px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #C7CBD3;
+      margin-bottom: 10px;
+    }
+
+    .hero-eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 2px;
+      background-color: var(--accent-carmine);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #FFFFFF;
+    }
+
+    .hero-subtitle {
+      margin: 8px 0 0;
+      max-width: 660px;
+      font-size: 14px;
+      color: #B4BAC6;
+      line-height: 1.55;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: #E3E5EA;
+      white-space: nowrap;
+    }
+
+    .meta-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #2ECC71;
+    }
+
+    .meta-pill .dot-warn {
+      background-color: #F0B429;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Surface Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Filter Bar */
+    .filters-card {
+      padding: 18px 20px 16px;
+    }
+
+    .filters-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filters-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filters-title h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .record-counter {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .filters-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-control input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent-carmine);
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      border-color: var(--text-secondary);
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--accent-carmine);
+      background: var(--accent-carmine);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .filter-field label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-field select,
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .filter-field select:focus,
+    .search-input:focus {
+      border-color: var(--accent-carmine);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+    }
+
+    .filter-field select.active {
+      border-color: var(--accent-carmine);
+      background-color: var(--accent-carmine-soft);
+      font-weight: 600;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.38fr 1fr 0.92fr 0.95fr;
+      gap: 14px;
+    }
+
+    .kpi-card {
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .kpi-card.kpi-highlight::before {
+      background: var(--accent-carmine);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 1.7vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Empty State Banner */
+    .empty-state {
+      display: none;
+      padding: 36px 24px;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-state.visible {
+      display: flex;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      margin: 0;
+      max-width: 480px;
+      color: var(--text-secondary);
+    }
+
+    /* Question Cards */
+    .question-card {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .question-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-carmine);
+      background: var(--accent-carmine-soft);
+      padding: 3px 9px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .question-header h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(18px, 1.8vw, 22px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .question-desc {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Metric Switcher (Segmented Control) */
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Q1 Grid */
+    .q1-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      height: 320px;
+    }
+
+    .chart-box.tall {
+      height: 340px;
+    }
+
+    .chart-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .chart-fallback.visible {
+      display: flex;
+    }
+
+    /* Top 5 Models Panel */
+    .top-models-panel {
+      background: #FAF9F6;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-models-panel h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-models-panel h4 span {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .model-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .model-rank-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .model-rank-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .model-rank-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .model-rank-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .model-bar-track {
+      height: 7px;
+      width: 100%;
+      background: #E8E5DF;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .model-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .model-rank-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Two-column layout for Q2 and Q3 on wide screens */
+    .questions-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    /* Line Legend (Q3) */
+    .line-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .line-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    /* Reading / Insight Box */
+    .insight-box {
+      background: #FAF9F6;
+      border-left: 3px solid var(--accent-carmine);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 13px 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+
+    .insight-box strong {
+      font-weight: 600;
+    }
+
+    .insight-title {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-carmine);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* Data Quality & Status Strip */
+    .quality-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quality-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quality-header h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .quality-note {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      line-height: 1.5;
+    }
+
+    .status-bar-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 14px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+      gap: 2px;
+    }
+
+    .stacked-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .status-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Table Card */
+    .table-card {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .table-toolbar h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .table-toolbar p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .search-input {
+      max-width: 300px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 12.5px;
+    }
+
+    thead {
+      background: #FAF9F6;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s ease;
+    }
+
+    th:hover {
+      color: var(--text-primary);
+    }
+
+    th.num, td.num {
+      text-align: right;
+    }
+
+    th .sort-ind {
+      display: inline-block;
+      margin-left: 4px;
+      color: var(--accent-carmine);
+      font-size: 10px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #FAF9F6;
+    }
+
+    td {
+      padding: 9px 10px;
+      color: var(--text-primary);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .badge-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-delivered { background: var(--status-delivered-bg); color: var(--status-delivered-fg); }
+    .badge-transit { background: var(--status-transit-bg); color: var(--status-transit-fg); }
+    .badge-pending { background: var(--status-pending-bg); color: var(--status-pending-fg); }
+    .badge-cancelled { background: var(--status-cancelled-bg); color: var(--status-cancelled-fg); }
+
+    .badge-invalid {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px 36px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1200px) {
+      .filters-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .questions-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .q1-body {
+        grid-template-columns: 1fr;
+      }
+      .filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero-inner, .container, footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .filters-grid, .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-card, .quality-card, .table-card, .filters-card {
+        padding: 16px;
+      }
+      .chart-box, .chart-box.tall {
+        height: 270px;
+      }
+      .search-input {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">Análise Executiva de Vendas · Base Sanitizada</div>
+        <h1>Porsche Sales Intelligence</h1>
+        <p class="hero-subtitle">
+          Painel analítico interativo em arquivo único para explorar faturamento, métodos de pagamento e precificação por quilometragem nas 100 vendas registradas — sem exposição de dados pessoais.
+        </p>
+      </div>
+      <div class="hero-meta">
+        <span class="meta-pill"><span class="dot"></span>100 registros sanitizados · IDs 6–105</span>
+        <span class="meta-pill"><span class="dot dot-warn"></span>Zero dados pessoais (LGPD-safe)</span>
+        <span class="meta-pill">Valores em USD (US$)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Filter Bar -->
+    <section class="card filters-card" aria-label="Filtros interativos">
+      <div class="filters-header">
+        <div class="filters-title">
+          <h2>Filtros de Análise</h2>
+          <span class="record-counter tabular" id="recordCounter">Exibindo 100 de 100 vendas</span>
+        </div>
+        <div class="filters-actions">
+          <label class="checkbox-control">
+            <input type="checkbox" id="filterHideCancelled">
+            <span>Ocultar canceladas</span>
+          </label>
+          <button type="button" class="btn-ghost" id="btnResetFilters">Limpar filtros</button>
+        </div>
+      </div>
+      <div class="filters-grid">
+        <div class="filter-field">
+          <label for="filterLine">Linha Porsche</label>
+          <select id="filterLine"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterModel">Modelo</label>
+          <select id="filterModel"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterCity">Cidade</label>
+          <select id="filterCity"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterModelYear">Ano do Modelo</label>
+          <select id="filterModelYear"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterSaleYear">Ano da Venda</label>
+          <select id="filterSaleYear"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterPayment">Pagamento</label>
+          <select id="filterPayment"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filterStatus">Status de Entrega</label>
+          <select id="filterStatus"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <article class="card kpi-card kpi-highlight">
+        <span class="kpi-label">Total de Vendas</span>
+        <span class="kpi-value tabular" id="kpiCount">100</span>
+        <span class="kpi-sub tabular" id="kpiCountSub">100,0% da base · 41 entregues · 7 cancel.</span>
+      </article>
+      <article class="card kpi-card kpi-highlight">
+        <span class="kpi-label">Receita Total</span>
+        <span class="kpi-value tabular" id="kpiRevenue">US$ 0</span>
+        <span class="kpi-sub tabular" id="kpiRevenueSub">100% da receita total</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Ticket Médio</span>
+        <span class="kpi-value tabular" id="kpiAvg">US$ 0</span>
+        <span class="kpi-sub tabular" id="kpiAvgSub">Mediana: US$ 0</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Taxa de Entrega</span>
+        <span class="kpi-value tabular" id="kpiDeliveryRate">0%</span>
+        <span class="kpi-sub tabular" id="kpiDeliverySub">0 entregues · 0 em aberto</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Quilometragem Média</span>
+        <span class="kpi-value tabular" id="kpiMileage">0 mi</span>
+        <span class="kpi-sub tabular" id="kpiMileageSub">0 veículos 0 mi (novos)</span>
+      </article>
+    </section>
+
+    <!-- Empty State -->
+    <section class="card empty-state" id="emptyState" role="status">
+      <h3>Nenhuma venda encontrada para esta combinação de filtros</h3>
+      <p>Os filtros selecionados não retornaram registros. Ajuste um ou mais critérios ou redefina todos os filtros para retomar a análise completa.</p>
+      <button type="button" class="btn-primary" id="btnEmptyReset">Redefinir filtros</button>
+    </section>
+
+    <!-- Questions Wrapper -->
+    <div id="analyticsContent" style="display: flex; flex-direction: column; gap: 20px;">
+      <!-- Question 01 -->
+      <section class="card question-card" aria-labelledby="q1Title">
+        <div class="question-header">
+          <div>
+            <span class="q-badge">Pergunta 01</span>
+            <h3 id="q1Title">Quais linhas e modelos Porsche impulsionam o faturamento e o ticket médio?</h3>
+            <p class="question-desc">Comparativo consolidado das seis famílias Porsche com alternância de métrica e ranking dos 5 modelos líderes no recorte atual.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Métrica da Pergunta 01">
+            <button type="button" class="active" data-q1-metric="revenue">Receita Total</button>
+            <button type="button" data-q1-metric="avg">Ticket Médio</button>
+            <button type="button" data-q1-metric="count">Volume (unid.)</button>
+          </div>
+        </div>
+        <div class="q1-body">
+          <div class="chart-box">
+            <canvas id="chartLinePerf"></canvas>
+            <div class="chart-fallback" id="fallbackQ1">Não foi possível carregar o componente Chart.js via CDN. Os indicadores numéricos, filtros, ranking e tabela continuam funcionando normalmente.</div>
+          </div>
+          <aside class="top-models-panel">
+            <h4>Top 5 Modelos no Recorte <span id="topModelsMeta">por receita</span></h4>
+            <div class="model-rank-list" id="topModelsList"></div>
+          </aside>
+        </div>
+        <div class="insight-box" id="insightQ1"></div>
+      </section>
+
+      <!-- Question 02 & Question 03 -->
+      <div class="questions-pair">
+        <!-- Question 02 -->
+        <section class="card question-card" aria-labelledby="q2Title">
+          <div class="question-header">
+            <div>
+              <span class="q-badge">Pergunta 02</span>
+              <h3 id="q2Title">Quais métodos de pagamento concentram a receita e os maiores tickets médios?</h3>
+              <p class="question-desc">Barras indicam receita total (eixo esquerdo) e a linha carmim mostra o ticket médio por método (eixo direito).</p>
+            </div>
+          </div>
+          <div class="chart-box tall">
+            <canvas id="chartPayment"></canvas>
+            <div class="chart-fallback" id="fallbackQ2">Não foi possível carregar o componente Chart.js via CDN. Consulte a leitura textual abaixo e a tabela detalhada.</div>
+          </div>
+          <div class="insight-box" id="insightQ2"></div>
+        </section>
+
+        <!-- Question 03 -->
+        <section class="card question-card" aria-labelledby="q3Title">
+          <div class="question-header">
+            <div>
+              <span class="q-badge">Pergunta 03</span>
+              <h3 id="q3Title">Como a quilometragem e o ano do modelo influenciam o preço de venda?</h3>
+              <p class="question-desc">Cada ponto representa uma venda sanitizada, colorida pela linha Porsche. Passe o cursor para ver ano, modelo, pagamento e cidade.</p>
+            </div>
+          </div>
+          <div class="line-legend" id="scatterLegend"></div>
+          <div class="chart-box tall" style="height: 306px;">
+            <canvas id="chartScatter"></canvas>
+            <div class="chart-fallback" id="fallbackQ3">Não foi possível carregar o componente Chart.js via CDN. Consulte a leitura estatística abaixo e a tabela detalhada.</div>
+          </div>
+          <div class="insight-box" id="insightQ3"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Data Quality & Status Breakdown -->
+    <section class="card quality-card" aria-label="Qualidade dos dados e status de entrega">
+      <div class="quality-header">
+        <h3>Panorama de Entrega &amp; Qualidade da Base</h3>
+        <span class="badge-invalid tabular" id="invalidDateCounter">24 registros com data inválida na origem</span>
+      </div>
+      <div class="status-bar-container">
+        <div class="stacked-bar" id="statusStackedBar"></div>
+        <div class="status-legend" id="statusLegend"></div>
+      </div>
+      <div class="quality-note">
+        <strong>Transparência e Governança:</strong> Esta dashboard utiliza exclusivamente as colunas sanitizadas da base original (datas normalizadas, preços em USD, quilometragem convertida para milhas e categorias padronizadas). Colunas pessoais (<code>customer_name</code> e <code>salesperson</code>) e valores brutos foram <strong>integralmente excluídos</strong> antes do embarque neste HTML. As 24 datas originalmente impossíveis (ex.: 30 de fevereiro, mês 15, dia 40) estão marcadas como <em>Data Inválida</em> para preservar a integridade dos valores financeiros sem distorcer a linha do tempo.
+      </div>
+    </section>
+
+    <!-- Sanitized Records Table -->
+    <section class="card table-card" aria-label="Registros sanitizados">
+      <div class="table-toolbar">
+        <div>
+          <h3>Registros Sanitizados</h3>
+          <p>Clique nos cabeçalhos para ordenar. Exibe apenas atributos analíticos não pessoais.</p>
+        </div>
+        <input type="search" class="search-input" id="tableSearch" placeholder="Buscar modelo, cidade, UF, status ou #ID...">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="id" class="num">#ID<span class="sort-ind"></span></th>
+              <th data-sort="date">Data da Venda<span class="sort-ind"></span></th>
+              <th data-sort="model">Modelo<span class="sort-ind"></span></th>
+              <th data-sort="year" class="num">Ano<span class="sort-ind"></span></th>
+              <th data-sort="price" class="num">Preço (USD)<span class="sort-ind"></span></th>
+              <th data-sort="mileage" class="num">Milhas<span class="sort-ind"></span></th>
+              <th data-sort="payment">Pagamento<span class="sort-ind"></span></th>
+              <th data-sort="city">Cidade / UF<span class="sort-ind"></span></th>
+              <th data-sort="status">Status<span class="sort-ind"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span class="tabular" id="tableFooterCount">Mostrando 100 registros</span>
+        <span>Moeda: Dólar Americano (USD) · Unidade de distância: milhas (mi)</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Porsche Sales Intelligence · Dashboard HTML de arquivo único · Paleta Stuttgart Slate &amp; Carmine</span>
+    <span>Tipografia: Space Grotesk &amp; Inter · Gráficos: Chart.js 4</span>
+  </footer>
+
+  <script>
+    // Base sanitizada (100 registros: sale_id 6 a 105). Nenhum dado sensível incluído.
+    const SALES_DATA = [
+      {"id":6,"date":null,"model":"718 Cayman","line":"718","year":2022,"price":79500,"mileage":9800,"payment":"Credit Card","city":"Boston","state":"MA","status":"Delivered"},
+      {"id":7,"date":"2024-03-14","model":"911 Turbo S","line":"911","year":2024,"price":235000,"mileage":1200,"payment":"Wire Transfer","city":"Seattle","state":"WA","status":"Delivered"},
+      {"id":8,"date":"2024-04-18","model":"Cayenne Coupe","line":"Cayenne","year":2023,"price":112750,"mileage":6400,"payment":"Financing","city":"Austin","state":"TX","status":"In Transit"},
+      {"id":9,"date":null,"model":"Macan S","line":"Macan","year":2021,"price":68900,"mileage":28,"payment":"Cash","city":"Denver","state":"CO","status":"Pending"},
+      {"id":10,"date":"2024-05-22","model":"Taycan 4S","line":"Taycan","year":2024,"price":121000,"mileage":0,"payment":"Bank Transfer","city":"Los Angeles","state":"CA","status":"Delivered"},
+      {"id":11,"date":"2024-08-06","model":"Panamera 4","line":"Panamera","year":2023,"price":104500,"mileage":14500,"payment":"Credit Card","city":"Miami","state":"FL","status":"Cancelled"},
+      {"id":12,"date":"2024-07-11","model":"911 Carrera S","line":"911","year":2020,"price":96300,"mileage":41000,"payment":"Lease","city":"New York","state":"NY","status":"Delivered"},
+      {"id":13,"date":null,"model":"Cayenne E-Hybrid","line":"Cayenne","year":2022,"price":89750,"mileage":11744,"payment":"Wire Transfer","city":"San Diego","state":"CA","status":"Pending Approval"},
+      {"id":14,"date":"2024-08-19","model":"718 Boxster","line":"718","year":2021,"price":73500,"mileage":22300,"payment":"Debit Card","city":"Chicago","state":"IL","status":"Shipped"},
+      {"id":15,"date":"2024-09-02","model":"Macan GTS","line":"Macan","year":2024,"price":95000,"mileage":3500,"payment":"Financing","city":"Phoenix","state":"AZ","status":"In Transit"},
+      {"id":16,"date":"2024-09-17","model":"Taycan Turbo","line":"Taycan","year":2023,"price":153200.5,"mileage":11,"payment":"ACH Payment","city":"Dallas","state":"TX","status":"Delivered"},
+      {"id":17,"date":null,"model":"911 GT3","line":"911","year":2024,"price":241000,"mileage":750,"payment":"Wire Transfer","city":"Las Vegas","state":"NV","status":"Pending"},
+      {"id":18,"date":"2024-05-11","model":"Panamera Turbo S","line":"Panamera","year":2022,"price":132000,"mileage":19250,"payment":"Cash","city":"San Jose","state":"CA","status":"Delivered"},
+      {"id":19,"date":"2024-12-12","model":"Cayenne Turbo GT","line":"Cayenne","year":2024,"price":188000,"mileage":2100,"payment":"Crypto Payment","city":"Houston","state":"TX","status":"Awaiting Delivery"},
+      {"id":20,"date":"2024-12-25","model":"911 Carrera Cabriolet","line":"911","year":2023,"price":127800,"mileage":12000,"payment":"Credit Card","city":"Atlanta","state":"GA","status":"Delivered"},
+      {"id":21,"date":"2025-01-06","model":"Macan","line":"Macan","year":2021,"price":58900,"mileage":33700,"payment":"Bank Transfer","city":"Orlando","state":"FL","status":"Pending"},
+      {"id":22,"date":null,"model":"718 Spyder RS","line":"718","year":2024,"price":164000,"mileage":900,"payment":"Financing","city":"Portland","state":"OR","status":"In Transit"},
+      {"id":23,"date":"2025-02-14","model":"Taycan Cross Turismo","line":"Taycan","year":2023,"price":118500,"mileage":7800,"payment":"Wire Transfer","city":"Charlotte","state":"NC","status":"Delivered"},
+      {"id":24,"date":null,"model":"Cayenne S","line":"Cayenne","year":2022,"price":91300,"mileage":16000,"payment":"Credit Card","city":"Nashville","state":"TN","status":"Pending"},
+      {"id":25,"date":"2025-03-21","model":"911 Targa 4S","line":"911","year":2024,"price":158750,"mileage":2500,"payment":"Lease","city":"Minneapolis","state":"MN","status":"Delivered"},
+      {"id":26,"date":"2025-03-28","model":"Panamera","line":"Panamera","year":2020,"price":72000,"mileage":49000,"payment":"Bank Transfer","city":"Philadelphia","state":"PA","status":"Cancelled"},
+      {"id":27,"date":"2025-04-09","model":"Macan Electric","line":"Macan","year":2025,"price":86500,"mileage":0,"payment":"Wire Transfer","city":"San Antonio","state":"TX","status":"Delivered"},
+      {"id":28,"date":null,"model":"911 Dakar","line":"911","year":2024,"price":270000,"mileage":1050,"payment":"Cash","city":"Salt Lake City","state":"UT","status":"Awaiting Pickup"},
+      {"id":29,"date":"2025-05-12","model":"Taycan GTS","line":"Taycan","year":2023,"price":139000,"mileage":6250,"payment":"Financing","city":"Raleigh","state":"NC","status":"In Transit"},
+      {"id":30,"date":"2025-06-18","model":"Cayenne","line":"Cayenne","year":2021,"price":76800,"mileage":38400,"payment":"Credit Card","city":"Detroit","state":"MI","status":"Delivered"},
+      {"id":31,"date":null,"model":"718 Cayman GT4 RS","line":"718","year":2024,"price":173600,"mileage":400,"payment":"Wire Transfer","city":"Columbus","state":"OH","status":"Pending"},
+      {"id":32,"date":"2025-07-07","model":"911 Carrera GTS","line":"911","year":2022,"price":119900,"mileage":13600,"payment":"Cash","city":"Indianapolis","state":"IN","status":"Delivered"},
+      {"id":33,"date":"2025-07-22","model":"Panamera 4 E-Hybrid","line":"Panamera","year":2023,"price":109250,"mileage":8900,"payment":"Lease","city":"Fort Worth","state":"TX","status":"In Transit"},
+      {"id":34,"date":"2025-08-14","model":"Macan T","line":"Macan","year":2022,"price":82000,"mileage":21750,"payment":"Wire Transfer","city":"Jacksonville","state":"FL","status":"Delivered"},
+      {"id":35,"date":"2025-09-01","model":"Taycan Turbo S","line":"Taycan","year":2025,"price":214000,"mileage":0,"payment":"Crypto Payment","city":"San Diego","state":"CA","status":"Pending Review"},
+      {"id":36,"date":null,"model":"911 Carrera","line":"911","year":2024,"price":124500,"mileage":4800,"payment":"Credit Card","city":"Tampa","state":"FL","status":"Delivered"},
+      {"id":37,"date":"2025-09-18","model":"Cayenne S","line":"Cayenne","year":2023,"price":98200,"mileage":12200,"payment":"Bank Transfer","city":"Sacramento","state":"CA","status":"Pending"},
+      {"id":38,"date":"2025-10-04","model":"Macan","line":"Macan","year":2022,"price":67500,"mileage":24100,"payment":"Financing","city":"Cleveland","state":"OH","status":"Delivered"},
+      {"id":39,"date":"2025-10-12","model":"Taycan","line":"Taycan","year":2025,"price":116900,"mileage":0,"payment":"Wire Transfer","city":"Milwaukee","state":"WI","status":"In Transit"},
+      {"id":40,"date":"2025-10-29","model":"Panamera 4S","line":"Panamera","year":2024,"price":112000,"mileage":10,"payment":"Cash","city":"Kansas City","state":"MO","status":"Delivered"},
+      {"id":41,"date":"2025-02-11","model":"718 Boxster","line":"718","year":2021,"price":74000,"mileage":31000,"payment":"Debit Card","city":"Omaha","state":"NE","status":"Cancelled"},
+      {"id":42,"date":"2025-11-16","model":"911 Turbo","line":"911","year":2024,"price":198300,"mileage":2400,"payment":"Wire Transfer","city":"Albuquerque","state":"NM","status":"Awaiting Delivery"},
+      {"id":43,"date":null,"model":"Cayenne Coupe","line":"Cayenne","year":2023,"price":103750,"mileage":6773,"payment":"Wire Transfer","city":"Tucson","state":"AZ","status":"Pending Approval"},
+      {"id":44,"date":null,"model":"Macan GTS","line":"Macan","year":2024,"price":93600,"mileage":5800,"payment":"Financing","city":"Fresno","state":"CA","status":"Shipped"},
+      {"id":45,"date":"2025-12-07","model":"Taycan 4S","line":"Taycan","year":2025,"price":129000,"mileage":0,"payment":"ACH Payment","city":"Virginia Beach","state":"VA","status":"In Transit"},
+      {"id":46,"date":"2025-12-22","model":"Panamera Turbo","line":"Panamera","year":2022,"price":136000,"mileage":18400,"payment":"Credit Card","city":"Colorado Springs","state":"CO","status":"Delivered"},
+      {"id":47,"date":null,"model":"911 GT3 RS","line":"911","year":2024,"price":286500,"mileage":700,"payment":"Wire Transfer","city":"Arlington","state":"TX","status":"Pending"},
+      {"id":48,"date":"2026-01-08","model":"Cayenne E-Hybrid","line":"Cayenne","year":2023,"price":92800,"mileage":15000,"payment":"Lease","city":"Bakersfield","state":"CA","status":"Delivered"},
+      {"id":49,"date":"2026-01-15","model":"Macan T","line":"Macan","year":2022,"price":72400,"mileage":19750,"payment":"Cash","city":"Mesa","state":"AZ","status":"Awaiting Pickup"},
+      {"id":50,"date":"2026-01-28","model":"Taycan Turbo","line":"Taycan","year":2025,"price":158500,"mileage":3200,"payment":"Crypto Payment","city":"Atlanta","state":"GA","status":"Delivered"},
+      {"id":51,"date":"2026-02-03","model":"718 Cayman","line":"718","year":2021,"price":69900,"mileage":27600,"payment":"Bank Transfer","city":"Long Beach","state":"CA","status":"Pending"},
+      {"id":52,"date":null,"model":"911 Targa 4","line":"911","year":2024,"price":141250,"mileage":2100,"payment":"Financing","city":"Oakland","state":"CA","status":"In Transit"},
+      {"id":53,"date":"2026-02-19","model":"Panamera","line":"Panamera","year":2020,"price":71500,"mileage":52000,"payment":"Wire Transfer","city":"Tulsa","state":"OK","status":"Delivered"},
+      {"id":54,"date":"2026-02-25","model":"Cayenne Turbo","line":"Cayenne","year":2023,"price":146800,"mileage":11300,"payment":"Credit Card","city":"Wichita","state":"KS","status":"Pending"},
+      {"id":55,"date":"2026-03-01","model":"Macan Electric","line":"Macan","year":2025,"price":89700,"mileage":0,"payment":"Lease","city":"New Orleans","state":"LA","status":"Delivered"},
+      {"id":56,"date":"2026-03-14","model":"911 Carrera S","line":"911","year":2022,"price":104600,"mileage":15900,"payment":"Bank Transfer","city":"Honolulu","state":"HI","status":"Cancelled"},
+      {"id":57,"date":null,"model":"Taycan GTS","line":"Taycan","year":2024,"price":142000,"mileage":6600,"payment":"Wire Transfer","city":"Anaheim","state":"CA","status":"Delivered"},
+      {"id":58,"date":"2026-04-08","model":"Cayenne","line":"Cayenne","year":2021,"price":78400,"mileage":40250,"payment":"Cash","city":"Henderson","state":"NV","status":"Awaiting Review"},
+      {"id":59,"date":null,"model":"718 Spyder RS","line":"718","year":2025,"price":169000,"mileage":850,"payment":"Financing","city":"Lexington","state":"KY","status":"In Transit"},
+      {"id":60,"date":"2026-04-21","model":"911 Dakar","line":"911","year":2024,"price":268900,"mileage":1400,"payment":"Credit Card","city":"Riverside","state":"CA","status":"Delivered"},
+      {"id":61,"date":"2026-04-29","model":"Panamera 4","line":"Panamera","year":2023,"price":101300,"mileage":12700,"payment":"Wire Transfer","city":"Corpus Christi","state":"TX","status":"Pending"},
+      {"id":62,"date":"2026-05-05","model":"Macan S","line":"Macan","year":2021,"price":66750,"mileage":29800,"payment":"Cash","city":"St. Louis","state":"MO","status":"Delivered"},
+      {"id":63,"date":"2026-05-14","model":"Taycan Cross Turismo","line":"Taycan","year":2024,"price":127900,"mileage":7500,"payment":"Lease","city":"Pittsburgh","state":"PA","status":"In Transit"},
+      {"id":64,"date":"2026-05-23","model":"Cayenne Turbo GT","line":"Cayenne","year":2025,"price":200000,"mileage":1950,"payment":"Wire Transfer","city":"Cincinnati","state":"OH","status":"Delivered"},
+      {"id":65,"date":"2026-06-02","model":"911 Carrera Cabriolet","line":"911","year":2023,"price":132000,"mileage":8800,"payment":"Crypto Payment","city":"Anchorage","state":"AK","status":"Pending Review"},
+      {"id":66,"date":"2026-06-15","model":"718 Cayman GT4 RS","line":"718","year":2024,"price":176400,"mileage":600,"payment":"Credit Card","city":"Plano","state":"TX","status":"Delivered"},
+      {"id":67,"date":null,"model":"Panamera 4 E-Hybrid","line":"Panamera","year":2022,"price":108500,"mileage":16200,"payment":"Bank Transfer","city":"Newark","state":"NJ","status":"Cancelled"},
+      {"id":68,"date":"2026-07-07","model":"Macan","line":"Macan","year":2021,"price":59000,"mileage":36000,"payment":"Financing","city":"Greensboro","state":"NC","status":"Awaiting Delivery"},
+      {"id":69,"date":"2026-07-20","model":"Taycan Turbo S","line":"Taycan","year":2025,"price":218000,"mileage":0,"payment":"Wire Transfer","city":"Lincoln","state":"NE","status":"Pending"},
+      {"id":70,"date":null,"model":"Cayenne S","line":"Cayenne","year":2024,"price":99950,"mileage":5300,"payment":"Debit Card","city":"Jersey City","state":"NJ","status":"Delivered"},
+      {"id":71,"date":"2026-04-08","model":"911 Carrera GTS","line":"911","year":2024,"price":121750,"mileage":5872,"payment":"Credit Card","city":"Chandler","state":"AZ","status":"Delivered"},
+      {"id":72,"date":"2026-08-18","model":"718 Boxster GTS","line":"718","year":2023,"price":91500,"mileage":13300,"payment":"Lease","city":"Reno","state":"NV","status":"Shipped"},
+      {"id":73,"date":"2026-08-31","model":"Panamera Turbo S","line":"Panamera","year":2022,"price":134000,"mileage":20100,"payment":"Wire Transfer","city":"Buffalo","state":"NY","status":"In Transit"},
+      {"id":74,"date":"2026-09-09","model":"Macan GTS","line":"Macan","year":2024,"price":96800,"mileage":0,"payment":"ACH Payment","city":"Durham","state":"NC","status":"Delivered"},
+      {"id":75,"date":"2026-09-17","model":"Taycan 4S","line":"Taycan","year":2025,"price":131600,"mileage":2900,"payment":"Wire Transfer","city":"Laredo","state":"TX","status":"Pending Approval"},
+      {"id":76,"date":"2026-09-28","model":"Cayenne E-Hybrid","line":"Cayenne","year":2023,"price":94300,"mileage":13100,"payment":"Cash","city":"Madison","state":"WI","status":"Delivered"},
+      {"id":77,"date":"2026-10-06","model":"911 Turbo S","line":"911","year":2025,"price":242000,"mileage":1100,"payment":"Crypto Payment","city":"Lubbock","state":"TX","status":"Awaiting Pickup"},
+      {"id":78,"date":"2026-10-16","model":"718 Cayman S","line":"718","year":2022,"price":82750,"mileage":22500,"payment":"Credit Card","city":"Toledo","state":"OH","status":"Cancelled"},
+      {"id":79,"date":"2026-10-29","model":"Macan Electric","line":"Macan","year":2026,"price":91300,"mileage":0,"payment":"Wire Transfer","city":"Irvine","state":"CA","status":"Delivered"},
+      {"id":80,"date":"2026-11-03","model":"Panamera","line":"Panamera","year":2021,"price":79900,"mileage":44800,"payment":"Financing","city":"Garland","state":"TX","status":"Pending"},
+      {"id":81,"date":null,"model":"Cayenne Coupe","line":"Cayenne","year":2024,"price":111000,"mileage":6700,"payment":"Bank Transfer","city":"Irving","state":"TX","status":"In Transit"},
+      {"id":82,"date":"2026-12-11","model":"911 Targa 4S","line":"911","year":2023,"price":156500,"mileage":4200,"payment":"Cash","city":"Chesapeake","state":"VA","status":"Delivered"},
+      {"id":83,"date":"2026-12-24","model":"Taycan","line":"Taycan","year":2025,"price":119900,"mileage":1250,"payment":"Lease","city":"Scottsdale","state":"AZ","status":"Pending"},
+      {"id":84,"date":null,"model":"Macan T","line":"Macan","year":2022,"price":73200,"mileage":18600,"payment":"Wire Transfer","city":"Norfolk","state":"VA","status":"Delivered"},
+      {"id":85,"date":"2026-12-28","model":"911 GT3","line":"911","year":2024,"price":224000,"mileage":3000,"payment":"Wire Transfer","city":"Boise","state":"ID","status":"Awaiting Delivery"},
+      {"id":86,"date":"2027-01-15","model":"911 Carrera","line":"911","year":2024,"price":126900,"mileage":7200,"payment":"Credit Card","city":"Orlando","state":"FL","status":"Delivered"},
+      {"id":87,"date":"2027-01-29","model":"Cayenne","line":"Cayenne","year":2023,"price":84500,"mileage":21400,"payment":"Bank Transfer","city":"San Jose","state":"CA","status":"Pending"},
+      {"id":88,"date":"2027-02-11","model":"Macan S","line":"Macan","year":2022,"price":69800,"mileage":26300,"payment":"Financing","city":"Tampa","state":"FL","status":"Delivered"},
+      {"id":89,"date":null,"model":"Taycan 4S","line":"Taycan","year":2025,"price":132700,"mileage":0,"payment":"Wire Transfer","city":"Denver","state":"CO","status":"In Transit"},
+      {"id":90,"date":"2027-03-05","model":"Panamera","line":"Panamera","year":2021,"price":81000,"mileage":42,"payment":"Cash","city":"Austin","state":"TX","status":"Delivered"},
+      {"id":91,"date":"2027-03-18","model":"718 Cayman","line":"718","year":2023,"price":78900,"mileage":17500,"payment":"Debit Card","city":"Seattle","state":"WA","status":"Cancelled"},
+      {"id":92,"date":"2027-04-02","model":"911 Turbo S","line":"911","year":2026,"price":249300,"mileage":900,"payment":"Wire Transfer","city":"Boston","state":"MA","status":"Awaiting Delivery"},
+      {"id":93,"date":null,"model":"Cayenne Coupe","line":"Cayenne","year":2024,"price":108750,"mileage":5530,"payment":"Wire Transfer","city":"Phoenix","state":"AZ","status":"Pending Approval"},
+      {"id":94,"date":null,"model":"Macan Electric","line":"Macan","year":2026,"price":92600,"mileage":0,"payment":"Financing","city":"Chicago","state":"IL","status":"Shipped"},
+      {"id":95,"date":"2027-05-12","model":"Taycan Turbo","line":"Taycan","year":2025,"price":164000,"mileage":0,"payment":"ACH Payment","city":"Dallas","state":"TX","status":"In Transit"},
+      {"id":96,"date":"2027-05-27","model":"Panamera 4S","line":"Panamera","year":2024,"price":119000,"mileage":13400,"payment":"Credit Card","city":"San Francisco","state":"CA","status":"Delivered"},
+      {"id":97,"date":null,"model":"911 GT3","line":"911","year":2026,"price":232500,"mileage":1700,"payment":"Wire Transfer","city":"Las Vegas","state":"NV","status":"Pending"},
+      {"id":98,"date":"2027-06-18","model":"Cayenne E-Hybrid","line":"Cayenne","year":2023,"price":96800,"mileage":14000,"payment":"Lease","city":"Charlotte","state":"NC","status":"Delivered"},
+      {"id":99,"date":"2027-07-03","model":"Macan T","line":"Macan","year":2022,"price":74400,"mileage":20750,"payment":"Cash","city":"Mesa","state":"AZ","status":"Awaiting Pickup"},
+      {"id":100,"date":"2027-07-22","model":"Taycan GTS","line":"Taycan","year":2025,"price":148500,"mileage":5200,"payment":"Crypto Payment","city":"Atlanta","state":"GA","status":"Delivered"},
+      {"id":101,"date":"2027-08-08","model":"718 Boxster","line":"718","year":2021,"price":71900,"mileage":29600,"payment":"Bank Transfer","city":"Long Beach","state":"CA","status":"Pending"},
+      {"id":102,"date":null,"model":"911 Targa 4","line":"911","year":2024,"price":143250,"mileage":3100,"payment":"Financing","city":"Oakland","state":"CA","status":"In Transit"},
+      {"id":103,"date":"2027-09-19","model":"Panamera Turbo","line":"Panamera","year":2020,"price":137500,"mileage":48000,"payment":"Wire Transfer","city":"Tulsa","state":"OK","status":"Delivered"},
+      {"id":104,"date":"2027-09-25","model":"Cayenne Turbo GT","line":"Cayenne","year":2025,"price":204800,"mileage":3300,"payment":"Credit Card","city":"Wichita","state":"KS","status":"Pending"},
+      {"id":105,"date":"2027-10-01","model":"911 Dakar","line":"911","year":2024,"price":271700,"mileage":1050,"payment":"Lease","city":"New Orleans","state":"LA","status":"Delivered"}
+    ];
+
+    const LINE_COLORS = {
+      "911": "#C8102E",
+      "Taycan": "#1E5B70",
+      "Cayenne": "#2C353F",
+      "Panamera": "#B07D3B",
+      "718": "#4B6B4F",
+      "Macan": "#7A828E"
+    };
+
+    const LINE_ORDER = ["911", "Taycan", "Cayenne", "Panamera", "718", "Macan"];
+
+    const TOTAL_BASE_COUNT = SALES_DATA.length;
+    const TOTAL_BASE_REVENUE = SALES_DATA.reduce((sum, r) => sum + r.price, 0);
+
+    const STATUS_GROUPS = {
+      delivered: { label: "Entregue (Delivered)", color: "#1B8A5A", statuses: ["Delivered"] },
+      transit: { label: "Em trânsito / Enviado / Retirada", color: "#1E5B70", statuses: ["In Transit", "Shipped", "Awaiting Delivery", "Awaiting Pickup"] },
+      pending: { label: "Pendente / Em análise", color: "#D49424", statuses: ["Pending", "Pending Approval", "Pending Review", "Awaiting Review"] },
+      cancelled: { label: "Cancelada (Cancelled)", color: "#C8102E", statuses: ["Cancelled"] }
+    };
+
+    // Formatters
+    const fmtUSD = (val, decimals = 0) => new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    }).format(val);
+
+    const fmtUSDCompact = (val) => {
+      if (Math.abs(val) >= 1_000_000) {
+        return "US$ " + (val / 1_000_000).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " mi";
+      }
+      if (Math.abs(val) >= 1_000) {
+        return "US$ " + (val / 1_000).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " mil";
+      }
+      return fmtUSD(val);
+    };
+
+    const fmtInt = (val) => new Intl.NumberFormat("pt-BR").format(Math.round(val));
+    const fmtPct = (val, decimals = 1) => val.toLocaleString("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + "%";
+    const fmtDateBR = (iso) => {
+      if (!iso) return null;
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    };
+
+    const escapeHTML = (str) => String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    const getSaleYear = (r) => r.date ? r.date.slice(0, 4) : "INVALID";
+
+    const getStatusGroup = (status) => {
+      if (STATUS_GROUPS.delivered.statuses.includes(status)) return "delivered";
+      if (STATUS_GROUPS.transit.statuses.includes(status)) return "transit";
+      if (STATUS_GROUPS.cancelled.statuses.includes(status)) return "cancelled";
+      return "pending";
+    };
+
+    const median = (arr) => {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+    };
+
+    const pearsonR = (pairs) => {
+      const n = pairs.length;
+      if (n < 2) return null;
+      let sumX = 0, sumY = 0;
+      for (const [x, y] of pairs) { sumX += x; sumY += y; }
+      const meanX = sumX / n;
+      const meanY = sumY / n;
+      let num = 0, denX = 0, denY = 0;
+      for (const [x, y] of pairs) {
+        const dx = x - meanX;
+        const dy = y - meanY;
+        num += dx * dy;
+        denX += dx * dx;
+        denY += dy * dy;
+      }
+      const den = Math.sqrt(denX * denY);
+      return den === 0 ? null : num / den;
+    };
+
+    // UI State
+    const state = {
+      line: "ALL",
+      model: "ALL",
+      city: "ALL",
+      modelYear: "ALL",
+      saleYear: "ALL",
+      payment: "ALL",
+      status: "ALL",
+      hideCancelled: false,
+      q1Metric: "revenue",
+      tableSearch: "",
+      sortCol: "price",
+      sortDir: "desc"
+    };
+
+    // Chart instances
+    let chartLinePerf = null;
+    let chartPayment = null;
+    let chartScatter = null;
+
+    // DOM refs
+    const els = {
+      line: document.getElementById("filterLine"),
+      model: document.getElementById("filterModel"),
+      city: document.getElementById("filterCity"),
+      modelYear: document.getElementById("filterModelYear"),
+      saleYear: document.getElementById("filterSaleYear"),
+      payment: document.getElementById("filterPayment"),
+      status: document.getElementById("filterStatus"),
+      hideCancelled: document.getElementById("filterHideCancelled"),
+      btnReset: document.getElementById("btnResetFilters"),
+      btnEmptyReset: document.getElementById("btnEmptyReset"),
+      recordCounter: document.getElementById("recordCounter"),
+      emptyState: document.getElementById("emptyState"),
+      analyticsContent: document.getElementById("analyticsContent"),
+      kpiCount: document.getElementById("kpiCount"),
+      kpiCountSub: document.getElementById("kpiCountSub"),
+      kpiRevenue: document.getElementById("kpiRevenue"),
+      kpiRevenueSub: document.getElementById("kpiRevenueSub"),
+      kpiAvg: document.getElementById("kpiAvg"),
+      kpiAvgSub: document.getElementById("kpiAvgSub"),
+      kpiDeliveryRate: document.getElementById("kpiDeliveryRate"),
+      kpiDeliverySub: document.getElementById("kpiDeliverySub"),
+      kpiMileage: document.getElementById("kpiMileage"),
+      kpiMileageSub: document.getElementById("kpiMileageSub"),
+      topModelsList: document.getElementById("topModelsList"),
+      topModelsMeta: document.getElementById("topModelsMeta"),
+      insightQ1: document.getElementById("insightQ1"),
+      insightQ2: document.getElementById("insightQ2"),
+      insightQ3: document.getElementById("insightQ3"),
+      scatterLegend: document.getElementById("scatterLegend"),
+      invalidDateCounter: document.getElementById("invalidDateCounter"),
+      statusStackedBar: document.getElementById("statusStackedBar"),
+      statusLegend: document.getElementById("statusLegend"),
+      tableSearch: document.getElementById("tableSearch"),
+      tableBody: document.getElementById("tableBody"),
+      tableFooterCount: document.getElementById("tableFooterCount"),
+      fallbackQ1: document.getElementById("fallbackQ1"),
+      fallbackQ2: document.getElementById("fallbackQ2"),
+      fallbackQ3: document.getElementById("fallbackQ3")
+    };
+
+    function populateSelect(selectEl, allLabel, options, currentVal = "ALL") {
+      selectEl.innerHTML = "";
+      const optAll = document.createElement("option");
+      optAll.value = "ALL";
+      optAll.textContent = allLabel;
+      selectEl.appendChild(optAll);
+      for (const item of options) {
+        const opt = document.createElement("option");
+        opt.value = item.value;
+        opt.textContent = item.label;
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = options.some(o => o.value === currentVal) ? currentVal : "ALL";
+      return selectEl.value;
+    }
+
+    function initFilters() {
+      const lines = LINE_ORDER.map(l => ({ value: l, label: l }));
+      populateSelect(els.line, "Todas as linhas", lines);
+
+      populateModelOptions();
+
+      const cityMap = new Map();
+      for (const r of SALES_DATA) {
+        cityMap.set(r.city, `${r.city}, ${r.state}`);
+      }
+      const cities = [...cityMap.entries()]
+        .sort((a, b) => a[0].localeCompare(b[0], "pt-BR"))
+        .map(([val, label]) => ({ value: val, label }));
+      populateSelect(els.city, "Todas as cidades", cities);
+
+      const modelYears = [...new Set(SALES_DATA.map(r => r.year))]
+        .sort((a, b) => b - a)
+        .map(y => ({ value: String(y), label: String(y) }));
+      populateSelect(els.modelYear, "Todos os anos", modelYears);
+
+      const saleYears = [
+        { value: "2027", label: "2027" },
+        { value: "2026", label: "2026" },
+        { value: "2025", label: "2025" },
+        { value: "2024", label: "2024" },
+        { value: "INVALID", label: "Data Inválida" }
+      ];
+      populateSelect(els.saleYear, "Todos os anos", saleYears);
+
+      const payments = [...new Set(SALES_DATA.map(r => r.payment))]
+        .sort((a, b) => a.localeCompare(b, "en"))
+        .map(p => ({ value: p, label: p }));
+      populateSelect(els.payment, "Todos os métodos", payments);
+
+      const statuses = [...new Set(SALES_DATA.map(r => r.status))]
+        .sort((a, b) => a.localeCompare(b, "en"))
+        .map(s => ({ value: s, label: s }));
+      populateSelect(els.status, "Todos os status", statuses);
+
+      renderScatterLegend();
+    }
+
+    function populateModelOptions() {
+      const pool = state.line === "ALL" ? SALES_DATA : SALES_DATA.filter(r => r.line === state.line);
+      const models = [...new Set(pool.map(r => r.model))]
+        .sort((a, b) => a.localeCompare(b, "en"))
+        .map(m => ({ value: m, label: m }));
+      state.model = populateSelect(els.model, "Todos os modelos", models, state.model);
+    }
+
+    function renderScatterLegend() {
+      els.scatterLegend.innerHTML = LINE_ORDER.map(line => (
+        `<span class="line-legend-item"><span class="swatch" style="background:${LINE_COLORS[line]}"></span>${line}</span>`
+      )).join("");
+    }
+
+    function getFilteredData() {
+      return SALES_DATA.filter(r => {
+        if (state.line !== "ALL" && r.line !== state.line) return false;
+        if (state.model !== "ALL" && r.model !== state.model) return false;
+        if (state.city !== "ALL" && r.city !== state.city) return false;
+        if (state.modelYear !== "ALL" && String(r.year) !== state.modelYear) return false;
+        if (state.saleYear !== "ALL" && getSaleYear(r) !== state.saleYear) return false;
+        if (state.payment !== "ALL" && r.payment !== state.payment) return false;
+        if (state.status !== "ALL" && r.status !== state.status) return false;
+        if (state.hideCancelled && r.status === "Cancelled") return false;
+        return true;
+      });
+    }
+
+    function markActiveFilterStyles() {
+      els.line.classList.toggle("active", state.line !== "ALL");
+      els.model.classList.toggle("active", state.model !== "ALL");
+      els.city.classList.toggle("active", state.city !== "ALL");
+      els.modelYear.classList.toggle("active", state.modelYear !== "ALL");
+      els.saleYear.classList.toggle("active", state.saleYear !== "ALL");
+      els.payment.classList.toggle("active", state.payment !== "ALL");
+      els.status.classList.toggle("active", state.status !== "ALL");
+    }
+
+    function updateKPIs(data) {
+      const count = data.length;
+      const revenue = data.reduce((s, r) => s + r.price, 0);
+      const prices = data.map(r => r.price);
+      const avgPrice = count ? revenue / count : 0;
+      const medPrice = count ? median(prices) : 0;
+      const delivered = data.filter(r => r.status === "Delivered").length;
+      const cancelled = data.filter(r => r.status === "Cancelled").length;
+      const openCount = count - delivered - cancelled;
+      const deliveryRate = count ? (delivered / count) * 100 : 0;
+      const avgMileage = count ? data.reduce((s, r) => s + r.mileage, 0) / count : 0;
+      const newCount = data.filter(r => r.mileage === 0).length;
+
+      els.recordCounter.textContent = `Exibindo ${fmtInt(count)} de ${fmtInt(TOTAL_BASE_COUNT)} vendas`;
+
+      els.kpiCount.textContent = fmtInt(count);
+      const pctBase = (count / TOTAL_BASE_COUNT) * 100;
+      els.kpiCountSub.textContent = `${fmtPct(pctBase)} da base · ${delivered} entregues · ${cancelled} cancel.`;
+
+      const revHasCents = Math.abs(revenue - Math.round(revenue)) > 0.001;
+      els.kpiRevenue.textContent = fmtUSD(revenue, revHasCents ? 2 : 0);
+      const revShare = TOTAL_BASE_REVENUE ? (revenue / TOTAL_BASE_REVENUE) * 100 : 0;
+      els.kpiRevenueSub.textContent = `${fmtPct(revShare)} da receita total da base`;
+
+      els.kpiAvg.textContent = fmtUSD(avgPrice);
+      els.kpiAvgSub.textContent = `Mediana: ${fmtUSD(medPrice)}`;
+
+      els.kpiDeliveryRate.textContent = fmtPct(deliveryRate);
+      els.kpiDeliverySub.textContent = `${delivered} entregues · ${openCount} em andamento`;
+
+      els.kpiMileage.textContent = `${fmtInt(avgMileage)} mi`;
+      els.kpiMileageSub.textContent = `${newCount} ${newCount === 1 ? "veículo novo" : "veículos novos"} (0 mi)`;
+    }
+
+    function aggregateBy(data, keyFn) {
+      const map = new Map();
+      for (const r of data) {
+        const key = keyFn(r);
+        if (!map.has(key)) {
+          map.set(key, { key, count: 0, revenue: 0, mileageSum: 0, line: r.line });
+        }
+        const entry = map.get(key);
+        entry.count += 1;
+        entry.revenue += r.price;
+        entry.mileageSum += r.mileage;
+      }
+      return [...map.values()].map(e => ({
+        ...e,
+        avgPrice: e.count ? e.revenue / e.count : 0,
+        avgMileage: e.count ? e.mileageSum / e.count : 0
+      }));
+    }
+
+    function renderQ1(data) {
+      const lineStats = aggregateBy(data, r => r.line);
+      const metric = state.q1Metric;
+      const metricProp = metric === "revenue" ? "revenue" : metric === "avg" ? "avgPrice" : "count";
+      const metricLabel = metric === "revenue" ? "Receita Total" : metric === "avg" ? "Ticket Médio" : "Volume de Vendas";
+
+      lineStats.sort((a, b) => b[metricProp] - a[metricProp]);
+
+      // Top 5 Models Panel
+      const modelStats = aggregateBy(data, r => r.model);
+      modelStats.sort((a, b) => b[metricProp] - a[metricProp]);
+      const top5 = modelStats.slice(0, 5);
+      const maxTop = top5.length ? top5[0][metricProp] : 1;
+
+      els.topModelsMeta.textContent = metric === "revenue" ? "por receita" : metric === "avg" ? "por ticket médio" : "por unidades";
+      els.topModelsList.innerHTML = top5.map(m => {
+        const pct = maxTop > 0 ? Math.max(6, (m[metricProp] / maxTop) * 100) : 0;
+        const valText = metric === "count" ? `${fmtInt(m.count)} unid.` : fmtUSD(m[metricProp]);
+        const subText = `${m.count} ${m.count === 1 ? "venda" : "vendas"} · Receita: ${fmtUSDCompact(m.revenue)} · Ticket: ${fmtUSDCompact(m.avgPrice)}`;
+        return `
+          <div class="model-rank-item">
+            <div class="model-rank-top">
+              <span class="model-rank-name" title="${escapeHTML(m.key)}">
+                <span class="swatch" style="background:${LINE_COLORS[m.line] || "#5A606D"}"></span>
+                ${escapeHTML(m.key)}
+              </span>
+              <span class="model-rank-val tabular">${valText}</span>
+            </div>
+            <div class="model-bar-track">
+              <div class="model-bar-fill" style="width:${pct.toFixed(1)}%; background:${LINE_COLORS[m.line] || "#5A606D"}"></div>
+            </div>
+            <div class="model-rank-sub tabular">${subText}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Dynamic Insight Q1
+      const totalRev = data.reduce((s, r) => s + r.price, 0);
+      const byRev = [...lineStats].sort((a, b) => b.revenue - a.revenue);
+      const byAvg = [...lineStats].sort((a, b) => b.avgPrice - a.avgPrice);
+      const byCount = [...lineStats].sort((a, b) => b.count - a.count);
+      const leaderRev = byRev[0];
+      const leaderAvg = byAvg[0];
+      const leaderCount = byCount[0];
+      const mostExpensive = [...data].sort((a, b) => b.price - a.price)[0];
+
+      const shareRev = totalRev ? (leaderRev.revenue / totalRev) * 100 : 0;
+      els.insightQ1.innerHTML = `
+        <span class="insight-title">Leitura dos Dados · Pergunta 01</span>
+        A linha <strong>${escapeHTML(leaderRev.key)}</strong> lidera o faturamento no recorte com <strong>${fmtUSD(leaderRev.revenue)}</strong> (<strong>${fmtPct(shareRev)}</strong> da receita total em ${leaderRev.count} ${leaderRev.count === 1 ? "venda" : "vendas"}).
+        Em valor unitário, a família <strong>${escapeHTML(leaderAvg.key)}</strong> registra o maior ticket médio (<strong>${fmtUSD(leaderAvg.avgPrice)}</strong>), enquanto <strong>${escapeHTML(leaderCount.key)}</strong> responde pelo maior volume físico (${leaderCount.count} unidades).
+        O exemplar mais valioso exibido é um <strong>${escapeHTML(mostExpensive.model)} (${mostExpensive.year})</strong> vendido por <strong>${fmtUSD(mostExpensive.price)}</strong>.
+      `;
+
+      // Chart
+      if (!window.Chart) {
+        els.fallbackQ1.classList.add("visible");
+        return;
+      }
+      els.fallbackQ1.classList.remove("visible");
+
+      const ctx = document.getElementById("chartLinePerf").getContext("2d");
+      if (chartLinePerf) chartLinePerf.destroy();
+
+      chartLinePerf = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: lineStats.map(l => `Porsche ${l.key}`),
+          datasets: [{
+            label: metricLabel,
+            data: lineStats.map(l => l[metricProp]),
+            backgroundColor: lineStats.map(l => LINE_COLORS[l.key] || "#5A606D"),
+            borderRadius: 6,
+            barPercentage: 0.68,
+            categoryPercentage: 0.82
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 14, top: 4, bottom: 4 }
+          },
+          animation: { duration: 280 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#111317",
+              titleFont: { family: "Space Grotesk", weight: "600", size: 13 },
+              bodyFont: { family: "Inter", size: 12 },
+              padding: 11,
+              callbacks: {
+                label: (item) => {
+                  const row = lineStats[item.dataIndex];
+                  const pct = totalRev ? fmtPct((row.revenue / totalRev) * 100) : "0%";
+                  return [
+                    ` Receita: ${fmtUSD(row.revenue)} (${pct})`,
+                    ` Ticket médio: ${fmtUSD(row.avgPrice)}`,
+                    ` Volume: ${row.count} ${row.count === 1 ? "unidade" : "unidades"}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: "#ECEAE4" },
+              border: { display: false },
+              ticks: {
+                color: "#5A606D",
+                maxTicksLimit: 7,
+                font: { family: "Inter", size: 11 },
+                callback: (v) => metric === "count" ? fmtInt(v) : fmtUSDCompact(v)
+              }
+            },
+            y: {
+              grid: { display: false },
+              border: { display: false },
+              afterFit: (axis) => { axis.width = Math.max(axis.width, 136); },
+              ticks: {
+                padding: 8,
+                color: "#14161A",
+                font: { family: "Space Grotesk", weight: "600", size: 12 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderQ2(data) {
+      const payStats = aggregateBy(data, r => r.payment);
+      payStats.sort((a, b) => b.revenue - a.revenue);
+      const totalRev = data.reduce((s, r) => s + r.price, 0);
+
+      const topPayRev = payStats[0];
+      const topPayAvg = [...payStats].sort((a, b) => b.avgPrice - a.avgPrice)[0];
+      const lowPayAvg = [...payStats].sort((a, b) => a.avgPrice - b.avgPrice)[0];
+      const shareTopRev = totalRev ? (topPayRev.revenue / totalRev) * 100 : 0;
+
+      const avgDiffText = payStats.length > 1
+        ? ` — ${fmtUSD(topPayAvg.avgPrice - lowPayAvg.avgPrice)} acima do menor ticket médio (${escapeHTML(lowPayAvg.key)}: ${fmtUSD(lowPayAvg.avgPrice)}).`
+        : ".";
+
+      els.insightQ2.innerHTML = `
+        <span class="insight-title">Leitura dos Dados · Pergunta 02</span>
+        <strong>${escapeHTML(topPayRev.key)}</strong> concentra a maior fatia do faturamento com <strong>${fmtUSD(topPayRev.revenue)}</strong> (<strong>${fmtPct(shareTopRev)}</strong> em ${topPayRev.count} ${topPayRev.count === 1 ? "operação" : "operações"}).
+        Já o maior ticket médio pertence a <strong>${escapeHTML(topPayAvg.key)}</strong> (<strong>${fmtUSD(topPayAvg.avgPrice)}</strong> em ${topPayAvg.count} ${topPayAvg.count === 1 ? "venda" : "vendas"})${avgDiffText}
+      `;
+
+      if (!window.Chart) {
+        els.fallbackQ2.classList.add("visible");
+        return;
+      }
+      els.fallbackQ2.classList.remove("visible");
+
+      const ctx = document.getElementById("chartPayment").getContext("2d");
+      if (chartPayment) chartPayment.destroy();
+
+      chartPayment = new Chart(ctx, {
+        data: {
+          labels: payStats.map(p => p.key),
+          datasets: [
+            {
+              type: "bar",
+              label: "Receita Total (USD)",
+              data: payStats.map(p => p.revenue),
+              backgroundColor: payStats.map((_, i) => i === 0 ? "#2C353F" : "#8E96A3"),
+              borderRadius: 5,
+              yAxisID: "y",
+              order: 2
+            },
+            {
+              type: "line",
+              label: "Ticket Médio (USD)",
+              data: payStats.map(p => p.avgPrice),
+              borderColor: "#C8102E",
+              backgroundColor: "#C8102E",
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              pointBorderColor: "#FFFFFF",
+              pointBorderWidth: 1.5,
+              borderWidth: 2,
+              tension: 0.25,
+              yAxisID: "y1",
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 14, top: 4, bottom: 4 }
+          },
+          animation: { duration: 280 },
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "top",
+              align: "start",
+              labels: {
+                boxWidth: 12,
+                boxHeight: 12,
+                color: "#5A606D",
+                font: { family: "Inter", size: 12, weight: "500" }
+              }
+            },
+            tooltip: {
+              backgroundColor: "#111317",
+              titleFont: { family: "Space Grotesk", weight: "600", size: 13 },
+              bodyFont: { family: "Inter", size: 12 },
+              padding: 11,
+              callbacks: {
+                afterBody: (items) => {
+                  const row = payStats[items[0].dataIndex];
+                  const share = totalRev ? fmtPct((row.revenue / totalRev) * 100) : "0%";
+                  return `Participação: ${share} · ${row.count} ${row.count === 1 ? "venda" : "vendas"}`;
+                },
+                label: (item) => ` ${item.dataset.label.replace(" (USD)", "")}: ${fmtUSD(item.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: "#5A606D",
+                font: { family: "Inter", size: 11 },
+                maxRotation: 35,
+                minRotation: 20
+              }
+            },
+            y: {
+              beginAtZero: true,
+              position: "left",
+              grid: { color: "#ECEAE4" },
+              border: { display: false },
+              afterFit: (axis) => { axis.width = Math.max(axis.width, 86); },
+              ticks: {
+                padding: 8,
+                color: "#2C353F",
+                font: { family: "Inter", size: 11 },
+                callback: (v) => fmtUSDCompact(v)
+              }
+            },
+            y1: {
+              beginAtZero: true,
+              position: "right",
+              grid: { drawOnChartArea: false },
+              border: { display: false },
+              afterFit: (axis) => { axis.width = Math.max(axis.width, 84); },
+              ticks: {
+                padding: 8,
+                color: "#C8102E",
+                font: { family: "Inter", size: 11 },
+                callback: (v) => fmtUSDCompact(v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderQ3(data) {
+      const r = pearsonR(data.map(d => [d.mileage, d.price]));
+      const lowMi = data.filter(d => d.mileage <= 5000);
+      const highMi = data.filter(d => d.mileage > 20000);
+      const avgLow = lowMi.length ? lowMi.reduce((s, d) => s + d.price, 0) / lowMi.length : null;
+      const avgHigh = highMi.length ? highMi.reduce((s, d) => s + d.price, 0) / highMi.length : null;
+      const topUnit = [...data].sort((a, b) => b.price - a.price)[0];
+
+      const corrLabel = r === null
+        ? "não calculável com menos de 2 registros distintos"
+        : `${r.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${r <= -0.6 ? "correlação negativa forte" : r <= -0.35 ? "correlação negativa moderada" : r < 0 ? "correlação negativa fraca" : "sem queda linear"})`;
+
+      let bandText = "";
+      if (avgLow !== null && avgHigh !== null) {
+        const diffPct = avgHigh > 0 ? ((avgLow / avgHigh) - 1) * 100 : 0;
+        bandText = `Veículos com até <strong>5.000 mi</strong> (${lowMi.length} unid.) têm ticket médio de <strong>${fmtUSD(avgLow)}</strong>, valor <strong>${fmtPct(diffPct)}</strong> acima da faixa acima de <strong>20.000 mi</strong> (${highMi.length} unid., média de <strong>${fmtUSD(avgHigh)}</strong>). `;
+      } else if (avgLow !== null) {
+        bandText = `Todos ou quase todos os registros filtrados estão na faixa até <strong>5.000 mi</strong> (${lowMi.length} unid., média de <strong>${fmtUSD(avgLow)}</strong>). `;
+      } else if (avgHigh !== null) {
+        bandText = `Há <strong>${highMi.length}</strong> ${highMi.length === 1 ? "unidade" : "unidades"} acima de 20.000 mi com ticket médio de <strong>${fmtUSD(avgHigh)}</strong>. `;
+      }
+
+      els.insightQ3.innerHTML = `
+        <span class="insight-title">Leitura dos Dados · Pergunta 03</span>
+        ${bandText}O coeficiente de correlação de Pearson entre quilometragem e preço é <strong>r = ${corrLabel}</strong>.
+        O maior preço no recorte é o <strong>${escapeHTML(topUnit.model)} (${topUnit.year})</strong> a <strong>${fmtUSD(topUnit.price)}</strong> com apenas <strong>${fmtInt(topUnit.mileage)} mi</strong>.
+      `;
+
+      if (!window.Chart) {
+        els.fallbackQ3.classList.add("visible");
+        return;
+      }
+      els.fallbackQ3.classList.remove("visible");
+
+      const ctx = document.getElementById("chartScatter").getContext("2d");
+      if (chartScatter) chartScatter.destroy();
+
+      const datasets = LINE_ORDER
+        .map(line => {
+          const pts = data
+            .filter(d => d.line === line)
+            .map(d => ({ x: d.mileage, y: d.price, record: d }));
+          return {
+            label: `Porsche ${line}`,
+            data: pts,
+            backgroundColor: LINE_COLORS[line] + "CC",
+            borderColor: LINE_COLORS[line],
+            borderWidth: 1,
+            pointRadius: 5.5,
+            pointHoverRadius: 8
+          };
+        })
+        .filter(ds => ds.data.length > 0);
+
+      chartScatter = new Chart(ctx, {
+        type: "scatter",
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 14, top: 4, bottom: 4 }
+          },
+          animation: { duration: 280 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#111317",
+              titleFont: { family: "Space Grotesk", weight: "600", size: 13 },
+              bodyFont: { family: "Inter", size: 12 },
+              padding: 11,
+              callbacks: {
+                title: (items) => {
+                  const rec = items[0].raw.record;
+                  return `${rec.model} (${rec.year})`;
+                },
+                label: (item) => {
+                  const rec = item.raw.record;
+                  return [
+                    ` Preço: ${fmtUSD(rec.price)}`,
+                    ` Quilometragem: ${fmtInt(rec.mileage)} mi`,
+                    ` Pagamento: ${rec.payment}`,
+                    ` Local: ${rec.city}, ${rec.state}`,
+                    ` Status: ${rec.status}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: "Quilometragem (milhas)",
+                color: "#5A606D",
+                font: { family: "Inter", size: 11, weight: "600" }
+              },
+              grid: { color: "#ECEAE4" },
+              border: { display: false },
+              ticks: {
+                color: "#5A606D",
+                font: { family: "Inter", size: 11 },
+                callback: (v) => fmtInt(v)
+              }
+            },
+            y: {
+              beginAtZero: false,
+              title: {
+                display: true,
+                text: "Preço de Venda (USD)",
+                color: "#5A606D",
+                font: { family: "Inter", size: 11, weight: "600" }
+              },
+              grid: { color: "#ECEAE4" },
+              border: { display: false },
+              ticks: {
+                color: "#5A606D",
+                font: { family: "Inter", size: 11 },
+                callback: (v) => fmtUSDCompact(v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderQualityBar(data) {
+      const invalidCount = data.filter(r => r.date === null).length;
+      els.invalidDateCounter.textContent = `${invalidCount} ${invalidCount === 1 ? "registro" : "registros"} com data inválida no recorte`;
+
+      const counts = { delivered: 0, transit: 0, pending: 0, cancelled: 0 };
+      for (const r of data) {
+        counts[getStatusGroup(r.status)] += 1;
+      }
+      const total = data.length || 1;
+
+      els.statusStackedBar.innerHTML = Object.entries(STATUS_GROUPS)
+        .filter(([k]) => counts[k] > 0)
+        .map(([k, cfg]) => {
+          const pct = (counts[k] / total) * 100;
+          return `<div class="stacked-seg" style="width:${pct.toFixed(2)}%; background:${cfg.color}" title="${cfg.label}: ${counts[k]} (${fmtPct(pct)})"></div>`;
+        }).join("");
+
+      els.statusLegend.innerHTML = Object.entries(STATUS_GROUPS).map(([k, cfg]) => {
+        const c = counts[k];
+        const pct = data.length ? fmtPct((c / data.length) * 100) : "0,0%";
+        return `<span class="status-legend-item tabular"><span class="swatch" style="background:${cfg.color}"></span>${cfg.label}: <strong>${c}</strong> (${pct})</span>`;
+      }).join("");
+    }
+
+    function renderTable(data) {
+      const q = state.tableSearch.trim().toLowerCase();
+      let rows = q
+        ? data.filter(r =>
+            String(r.id).includes(q) ||
+            r.model.toLowerCase().includes(q) ||
+            r.line.toLowerCase().includes(q) ||
+            r.city.toLowerCase().includes(q) ||
+            r.state.toLowerCase().includes(q) ||
+            r.payment.toLowerCase().includes(q) ||
+            r.status.toLowerCase().includes(q) ||
+            String(r.year).includes(q)
+          )
+        : [...data];
+
+      const col = state.sortCol;
+      const mult = state.sortDir === "asc" ? 1 : -1;
+
+      rows.sort((a, b) => {
+        if (col === "date") {
+          const da = a.date || "";
+          const db = b.date || "";
+          if (!da && !db) return a.id - b.id;
+          if (!da) return 1;
+          if (!db) return -1;
+          return da.localeCompare(db) * mult;
+        }
+        const va = a[col];
+        const vb = b[col];
+        if (typeof va === "number" && typeof vb === "number") {
+          return (va - vb) * mult;
+        }
+        return String(va).localeCompare(String(vb), "en") * mult;
+      });
+
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        const ind = th.querySelector(".sort-ind");
+        if (th.dataset.sort === col) {
+          ind.textContent = state.sortDir === "asc" ? "▲" : "▼";
+        } else {
+          ind.textContent = "";
+        }
+      });
+
+      if (!rows.length) {
+        els.tableBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#767C89; padding:24px;">Nenhum registro corresponde à busca atual.</td></tr>`;
+        els.tableFooterCount.textContent = "Mostrando 0 registros";
+        return;
+      }
+
+      els.tableBody.innerHTML = rows.map(r => {
+        const grp = getStatusGroup(r.status);
+        const dateCell = r.date
+          ? `<span class="tabular">${fmtDateBR(r.date)}</span>`
+          : `<span class="badge-invalid">Data Inválida</span>`;
+        const priceDecimals = Math.abs(r.price - Math.round(r.price)) > 0.001 ? 2 : 0;
+        return `
+          <tr>
+            <td class="num tabular" style="color:#5A606D;">#${r.id}</td>
+            <td>${dateCell}</td>
+            <td><span class="badge-line"><span class="swatch" style="background:${LINE_COLORS[r.line] || "#5A606D"}"></span>${escapeHTML(r.model)}</span></td>
+            <td class="num tabular">${r.year}</td>
+            <td class="num tabular" style="font-weight:600;">${fmtUSD(r.price, priceDecimals)}</td>
+            <td class="num tabular">${fmtInt(r.mileage)} mi</td>
+            <td>${escapeHTML(r.payment)}</td>
+            <td>${escapeHTML(r.city)}, ${escapeHTML(r.state)}</td>
+            <td><span class="badge-status badge-${grp}">${escapeHTML(r.status)}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      els.tableFooterCount.textContent = `Mostrando ${fmtInt(rows.length)} de ${fmtInt(data.length)} ${data.length === 1 ? "registro filtrado" : "registros filtrados"}`;
+    }
+
+    function updateDashboard() {
+      markActiveFilterStyles();
+      const filtered = getFilteredData();
+      updateKPIs(filtered);
+      renderQualityBar(filtered);
+      renderTable(filtered);
+
+      if (filtered.length === 0) {
+        els.emptyState.classList.add("visible");
+        els.analyticsContent.style.display = "none";
+        return;
+      }
+
+      els.emptyState.classList.remove("visible");
+      els.analyticsContent.style.display = "flex";
+      renderQ1(filtered);
+      renderQ2(filtered);
+      renderQ3(filtered);
+    }
+
+    function resetAllFilters() {
+      state.line = "ALL";
+      state.model = "ALL";
+      state.city = "ALL";
+      state.modelYear = "ALL";
+      state.saleYear = "ALL";
+      state.payment = "ALL";
+      state.status = "ALL";
+      state.hideCancelled = false;
+      state.tableSearch = "";
+
+      els.line.value = "ALL";
+      populateModelOptions();
+      els.city.value = "ALL";
+      els.modelYear.value = "ALL";
+      els.saleYear.value = "ALL";
+      els.payment.value = "ALL";
+      els.status.value = "ALL";
+      els.hideCancelled.checked = false;
+      els.tableSearch.value = "";
+
+      updateDashboard();
+    }
+
+    function bindEvents() {
+      els.line.addEventListener("change", () => {
+        state.line = els.line.value;
+        populateModelOptions();
+        updateDashboard();
+      });
+      els.model.addEventListener("change", () => { state.model = els.model.value; updateDashboard(); });
+      els.city.addEventListener("change", () => { state.city = els.city.value; updateDashboard(); });
+      els.modelYear.addEventListener("change", () => { state.modelYear = els.modelYear.value; updateDashboard(); });
+      els.saleYear.addEventListener("change", () => { state.saleYear = els.saleYear.value; updateDashboard(); });
+      els.payment.addEventListener("change", () => { state.payment = els.payment.value; updateDashboard(); });
+      els.status.addEventListener("change", () => { state.status = els.status.value; updateDashboard(); });
+      els.hideCancelled.addEventListener("change", () => { state.hideCancelled = els.hideCancelled.checked; updateDashboard(); });
+
+      els.btnReset.addEventListener("click", resetAllFilters);
+      els.btnEmptyReset.addEventListener("click", resetAllFilters);
+
+      document.querySelectorAll("[data-q1-metric]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-q1-metric]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.q1Metric = btn.dataset.q1Metric;
+          const filtered = getFilteredData();
+          if (filtered.length > 0) renderQ1(filtered);
+        });
+      });
+
+      els.tableSearch.addEventListener("input", () => {
+        state.tableSearch = els.tableSearch.value;
+        renderTable(getFilteredData());
+      });
+
+      document.querySelectorAll("th[data-sort]").forEach(th => {
+        th.addEventListener("click", () => {
+          const col = th.dataset.sort;
+          if (state.sortCol === col) {
+            state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          } else {
+            state.sortCol = col;
+            state.sortDir = (col === "price" || col === "year" || col === "mileage") ? "desc" : "asc";
+          }
+          renderTable(getFilteredData());
+        });
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initFilters();
+      bindEvents();
+      updateDashboard();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          const filtered = getFilteredData();
+          if (filtered.length > 0 && window.Chart) {
+            renderQ1(filtered);
+            renderQ2(filtered);
+            renderQ3(filtered);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
